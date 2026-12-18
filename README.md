@@ -92,3 +92,7 @@ src/
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Pantry](docs/screenshots/pantry.png) |
 | Form validation | Mobile, dark mode |
 | ![Validation](docs/screenshots/add-item-validation.png) | ![Mobile](docs/screenshots/mobile-dark.png) |
+| ✨ AI Chef (Gemini recipes) | ✨ AI fill details (Gemini) |
+| ![AI Chef](docs/screenshots/ai-chef.png) | ![AI fill](docs/screenshots/ai-fill.png) |
+| Recipe search (TheMealDB) | Recipe details |
+| ![Recipe search](docs/screenshots/recipe-search.png) | ![Recipe detail](docs/screenshots/recipe-detail.png) |

@@ -13,18 +13,24 @@ export async function askGeminiJSON(prompt) {
     err.status = 500;
     throw err;
   }
-  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  // Try the configured model first, then fall back to a lighter model when Gemini is overloaded (503) or rate-limited (429).
+  const models = [...new Set([process.env.GEMINI_MODEL || "gemini-flash-latest", "gemini-flash-lite-latest"])];
 
-  const res = await fetch(`${API_BASE}/${model}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
-    }),
-  });
+  let res;
+  let data = {};
+  for (const model of models) {
+    res = await fetch(`${API_BASE}/${model}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
+      }),
+    });
+    data = await res.json().catch(() => ({}));
+    if (res.ok || (res.status !== 503 && res.status !== 429)) break;
+  }
 
-  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data?.error?.message || `Gemini request failed (${res.status})`);
     err.status = res.status === 429 ? 429 : 502;

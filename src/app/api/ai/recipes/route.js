@@ -47,7 +47,8 @@ Respond ONLY with JSON in this shape:
 
   try {
     const data = await askGeminiJSON(prompt);
-    const recipes = (data.recipes || []).slice(0, 3).map((r) => ({
+    const list = Array.isArray(data) ? data : data.recipes || [];
+    const recipes = list.slice(0, 3).map((r) => ({
       title: String(r.title || "Untitled recipe"),
       description: String(r.description || ""),
       timeMinutes: Number(r.timeMinutes) || null,
